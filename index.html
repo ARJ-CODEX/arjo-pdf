@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ARJO PDF</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" type="button" aria-label="Open menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <img class="brand-icon" src="icon-192.png" alt="">
+  <div class="brand-text">
+    <h1>ARJO PDF</h1>
+    <p>Offline PDF tools for Linux</p>
+  </div>
+  <span class="topbar-spacer"></span>
+  <span id="versionBadge" class="badge">v1.0.0</span>
+</header>
+
+<div id="drawerBackdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu" hidden>
+  <div class="drawer-head">
+    <img class="brand-icon" src="icon-192.png" alt="">
+    <div class="brand-text"><h2>ARJO PDF</h2><p>Menu</p></div>
+    <span class="topbar-spacer"></span>
+    <button id="drawerClose" class="icon-btn" type="button" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+  </div>
+  <nav class="drawer-nav" aria-label="Sections">
+    <button type="button" data-view="tools" class="nav-item is-active">PDF tools</button>
+    <button type="button" data-view="history" class="nav-item">History</button>
+    <button type="button" data-view="guide" class="nav-item">Guide</button>
+    <button type="button" data-view="settings" class="nav-item">Settings</button>
+  </nav>
+  <div class="drawer-foot">
+    <nav class="arj-links" aria-label="A.R.J links">
+      <a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a>
+      <a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a>
+    </nav>
+    <p class="arj-copy">© A.R.J</p>
+  </div>
+</aside>
+
+<main id="main" class="main">
+  <!-- ============ TOOLS VIEW ============ -->
+  <section id="view-tools" class="view">
+    <div class="layout">
+      <div class="column">
+        <div class="card">
+          <h2>1. Add PDF files</h2>
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Add PDF files">
+            <p><strong>Drop PDF files here</strong></p>
+            <p class="muted">or click to choose files. Everything stays on this computer.</p>
+          </div>
+          <div class="row wrap">
+            <button id="addBtn" type="button" class="btn primary">Add PDFs</button>
+            <button id="clearBtn" type="button" class="btn" disabled>Clear list</button>
+            <span id="queueSummary" class="muted">No files yet.</span>
+          </div>
+          <ul id="fileList" class="file-list"></ul>
+          <div id="inspectPanel" class="inspect" hidden></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Choose a tool</h2>
+          <div class="tool-grid" role="tablist" aria-label="PDF tools">
+            <button type="button" data-tool="merge" class="tool is-active">Merge</button>
+            <button type="button" data-tool="split" class="tool">Split</button>
+            <button type="button" data-tool="reorder" class="tool">Keep / reorder pages</button>
+            <button type="button" data-tool="rotate" class="tool">Rotate</button>
+            <button type="button" data-tool="watermark" class="tool">Watermark</button>
+            <button type="button" data-tool="pagenumbers" class="tool">Page numbers</button>
+            <button type="button" data-tool="metadata" class="tool">Metadata</button>
+            <button type="button" data-tool="compress" class="tool">Compress</button>
+            <button type="button" data-tool="extract" class="tool">Extract text</button>
+            <button type="button" data-tool="texttopdf" class="tool">Text to PDF</button>
+          </div>
+
+          <div class="tool-panel" data-panel="merge">
+            <p class="muted">Combines every file in the list, in list order, into one PDF. Use the arrows on each file to change the order.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="split" hidden>
+            <label>Page ranges
+              <input id="splitSpec" type="text" value="1-2, 3-" placeholder="1-2, 4-6" autocomplete="off">
+            </label>
+            <label>How to split
+              <select id="splitMode">
+                <option value="ranges">One file per range</option>
+                <option value="single">One file with all listed pages</option>
+                <option value="each">One file per page</option>
+              </select>
+            </label>
+            <p class="muted">Uses the first file in the list. Ranges are 1-based: <code>1-2, 4-6</code>, <code>3-</code> means page 3 to the end.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="reorder" hidden>
+            <label>Pages to keep, in order
+              <input id="reorderSpec" type="text" placeholder="3, 1, 2" autocomplete="off">
+            </label>
+            <p class="muted">Uses the first file. List pages in the order you want them. Repeating a page duplicates it; leaving a page out deletes it.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="rotate" hidden>
+            <label>Pages (blank or “all” for every page)
+              <input id="rotateSpec" type="text" placeholder="all" autocomplete="off">
+            </label>
+            <label>Turn by
+              <select id="rotateAngle">
+                <option value="90">90° clockwise</option>
+                <option value="180">180°</option>
+                <option value="270">270° clockwise (90° counter-clockwise)</option>
+              </select>
+            </label>
+            <p class="muted">Uses the first file. Rotation adds to each page’s current rotation.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="watermark" hidden>
+            <label>Watermark text
+              <input id="wmText" type="text" maxlength="120" value="CONFIDENTIAL" autocomplete="off">
+            </label>
+            <div class="grid-2">
+              <label>Size (pt)<input id="wmSize" type="number" min="8" max="200" step="1" value="48"></label>
+              <label>Opacity (0.05–1)<input id="wmOpacity" type="number" min="0.05" max="1" step="0.05" value="0.25"></label>
+              <label>Angle (degrees)<input id="wmAngle" type="number" min="-90" max="90" step="1" value="45"></label>
+              <label>Color
+                <select id="wmColor">
+                  <option value="red">Red</option>
+                  <option value="gold">Gold</option>
+                  <option value="black">Black</option>
+                  <option value="gray">Gray</option>
+                </select>
+              </label>
+              <label>Position
+                <select id="wmPosition">
+                  <option value="diagonal">Diagonal center</option>
+                  <option value="header">Header</option>
+                  <option value="footer">Footer</option>
+                </select>
+              </label>
+              <label>Pages<input id="wmPages" type="text" placeholder="all" autocomplete="off"></label>
+            </div>
+            <p class="muted">Uses the first file. The standard PDF font draws Latin letters, numbers and common punctuation.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="pagenumbers" hidden>
+            <div class="grid-2">
+              <label>Start at<input id="pnStart" type="number" min="0" max="100000" step="1" value="1"></label>
+              <label>Format
+                <select id="pnFormat">
+                  <option value="of">3 / 12</option>
+                  <option value="plain">3</option>
+                  <option value="dash">- 3 -</option>
+                </select>
+              </label>
+              <label>Position
+                <select id="pnPosition">
+                  <option value="footer-center">Footer center</option>
+                  <option value="footer-right">Footer right</option>
+                  <option value="header-center">Header center</option>
+                  <option value="header-right">Header right</option>
+                </select>
+              </label>
+              <label>Pages<input id="pnPages" type="text" placeholder="all" autocomplete="off"></label>
+            </div>
+            <p class="muted">Uses the first file. Numbers count only the pages you stamp.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="metadata" hidden>
+            <p class="muted">Reads the first file’s metadata. Edit the fields, then save a new copy — the original is never changed.</p>
+            <div class="grid-2">
+              <label>Title<input id="mdTitle" type="text" autocomplete="off"></label>
+              <label>Author<input id="mdAuthor" type="text" autocomplete="off"></label>
+              <label>Subject<input id="mdSubject" type="text" autocomplete="off"></label>
+              <label>Creator<input id="mdCreator" type="text" autocomplete="off"></label>
+            </div>
+            <label>Keywords (comma separated)<input id="mdKeywords" type="text" autocomplete="off"></label>
+            <p id="mdReadonly" class="muted"></p>
+          </div>
+
+          <div class="tool-panel" data-panel="compress" hidden>
+            <label class="check"><input id="compressStrip" type="checkbox"> Also remove title, author, subject, keywords and creator</label>
+            <p class="muted">Uses the first file. Re-saves the PDF with compact object streams. Images are not recompressed, so some files will not get smaller — the result tells you the real sizes either way.</p>
+          </div>
+
+          <div class="tool-panel" data-panel="extract" hidden>
+            <p class="muted">Reads the embedded text of the first file, page by page. Scanned image PDFs contain no embedded text and will return empty text — ARJO PDF does not pretend otherwise and has no OCR.</p>
+            <label>Extracted text
+              <textarea id="extractOut" rows="10" readonly placeholder="Extracted text will appear here."></textarea>
+            </label>
+            <div class="row wrap">
+              <button id="extractSaveBtn" type="button" class="btn" disabled>Save text as .txt</button>
+              <button id="extractCopyBtn" type="button" class="btn" disabled>Copy text</button>
+              <span id="extractStats" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="texttopdf" hidden>
+            <label>Document title<input id="ttTitle" type="text" value="Document" autocomplete="off"></label>
+            <label>Text
+              <textarea id="ttText" rows="10" placeholder="Type or paste text. Blank lines start new paragraphs."></textarea>
+            </label>
+            <label>Font size (pt)<input id="ttSize" type="number" min="8" max="28" step="1" value="12"></label>
+            <p class="muted">Creates a clean A4 PDF with wrapped text. No input file needed.</p>
+          </div>
+
+          <div class="row wrap run-row">
+            <button id="runBtn" type="button" class="btn primary big">Run tool</button>
+            <span id="runHint" class="muted"></span>
+          </div>
+          <div id="resultPanel" class="result" hidden></div>
+        </div>
+      </div>
+
+      <div class="column side">
+        <div class="card">
+          <h2>Good to know</h2>
+          <ul class="tips">
+            <li>Original files are never modified. Every tool writes a new file.</li>
+            <li>Password-protected PDFs cannot be opened; ARJO PDF does not guess or remove passwords.</li>
+            <li>Page lists look like <code>1-3, 5, 8-</code>. Blank means all pages.</li>
+            <li>Set a fixed output folder in Settings to skip the save dialog.</li>
+            <li>Nothing is uploaded. All work happens on this computer.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Recent activity</h2>
+          <ul id="recentList" class="recent-list"><li class="muted">Nothing yet.</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY VIEW ============ -->
+  <section id="view-history" class="view" hidden>
+    <div class="card">
+      <div class="row wrap">
+        <h2>History</h2>
+        <span class="topbar-spacer"></span>
+        <button id="historyClearBtn" type="button" class="btn danger">Clear history</button>
+      </div>
+      <p class="muted">The last 200 operations on this computer. Clearing history does not delete any files.</p>
+      <ul id="historyList" class="history-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE VIEW ============ -->
+  <section id="view-guide" class="view" hidden>
+    <div class="card">
+      <h2>Guide</h2>
+      <label>Search the guide
+        <input id="guideSearch" type="search" placeholder="merge, watermark, pages…" autocomplete="off">
+      </label>
+      <div id="guideBody" class="guide-body"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS VIEW ============ -->
+  <section id="view-settings" class="view" hidden>
+    <div class="card">
+      <h2>Settings</h2>
+      <label>Where results are saved
+        <select id="setOutputMode">
+          <option value="ask">Ask every time (save dialog)</option>
+          <option value="folder">Always use one output folder</option>
+        </select>
+      </label>
+      <div class="row wrap">
+        <label class="grow">Output folder
+          <input id="setOutputDir" type="text" readonly placeholder="No folder chosen">
+        </label>
+        <button id="setPickFolder" type="button" class="btn">Choose folder</button>
+      </div>
+      <p class="muted">In folder mode, existing files are never overwritten: a numbered copy is created instead.</p>
+      <label class="check"><input id="setOpenAfter" type="checkbox"> Open the result after saving (single-file results)</label>
+      <h3>Watermark defaults</h3>
+      <div class="grid-2">
+        <label>Text<input id="setWmText" type="text" maxlength="120" autocomplete="off"></label>
+        <label>Size (pt)<input id="setWmSize" type="number" min="8" max="200" step="1"></label>
+        <label>Opacity (0.05–1)<input id="setWmOpacity" type="number" min="0.05" max="1" step="0.05"></label>
+        <label>Angle (degrees)<input id="setWmAngle" type="number" min="-90" max="90" step="1"></label>
+        <label>Color
+          <select id="setWmColor">
+            <option value="red">Red</option>
+            <option value="gold">Gold</option>
+            <option value="black">Black</option>
+            <option value="gray">Gray</option>
+          </select>
+        </label>
+        <label>Position
+          <select id="setWmPosition">
+            <option value="diagonal">Diagonal center</option>
+            <option value="header">Header</option>
+            <option value="footer">Footer</option>
+          </select>
+        </label>
+      </div>
+      <div class="row wrap run-row">
+        <button id="settingsSaveBtn" type="button" class="btn primary">Save settings</button>
+        <span id="settingsState" class="muted"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>About</h2>
+      <p>ARJO PDF <span id="aboutVersion"></span> — offline PDF tools for Linux: merge, split, keep and reorder pages, rotate, watermark, page numbers, metadata editing, compression by re-saving, embedded-text extraction, and text-to-PDF creation.</p>
+      <p class="muted">Files never leave this computer. Password-protected PDFs are not opened, and scanned PDFs have no embedded text to extract.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<div id="confirmModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmText"></p>
+    <div class="row wrap">
+      <button id="confirmYes" type="button" class="btn danger">Yes, continue</button>
+      <button id="confirmNo" type="button" class="btn primary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<footer class="arj-footer">
+  <nav class="arj-links" aria-label="A.R.J links">
+    <a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a>
+    <a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a>
+  </nav>
+  <p class="arj-copy">© A.R.J</p>
+</footer>
+
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
